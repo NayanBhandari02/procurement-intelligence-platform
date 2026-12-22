@@ -1,0 +1,157 @@
+version: 2
+
+models:
+  - name: dim_supplier
+    description: One row per vendor name, linked to a parent company so spend is not split across aliases.
+    meta: {owner: procurement-analytics, classification: internal}
+    columns:
+      - {name: supplier_key, description: Hash of the vendor name., data_tests: [unique, not_null]}
+      - {name: vendor_name, description: Vendor as written in the source, with extra spaces removed.}
+      - {name: supplier_parent, description: Parent company from the supplier_parent_map seed., data_tests: [not_null]}
+      - {name: is_internal, description: True for the regional distribution center placeholder vendor.}
+
+  - name: dim_item
+    description: One row per item description.
+    meta: {owner: procurement-analytics, classification: internal}
+    columns:
+      - {name: item_key, description: Hash of the item description., data_tests: [unique, not_null]}
+      - {name: item_description, description: Item name including strength and pack size.}
+      - {name: product_group, description: Top-level category.}
+      - {name: sub_classification, description: Second-level category.}
+      - {name: molecule_or_test, description: Active ingredient or test type.}
+      - {name: dosage_form, description: Physical form such as tablet or test kit.}
+      - {name: units_per_pack, description: Units in one pack.}
+
+  - name: dim_date
+    description: Calendar covering the full data range. Mark as the date table in Power BI.
+    meta: {owner: procurement-analytics, classification: internal}
+    columns:
+      - {name: date_day, description: Calendar date., data_tests: [unique, not_null]}
+      - {name: month_start, description: First day of the month.}
+      - {name: year, description: Calendar year.}
+      - {name: quarter, description: Calendar quarter.}
+      - {name: month_number, description: Month from 1 to 12.}
+      - {name: month_label, description: Month for display such as Jan 2014.}
+
+  - name: fct_shipment_lines
+    description: One row per shipment line, with delivery performance, allocated freight and price benchmark.
+    meta: {owner: procurement-analytics, classification: internal}
+    columns:
+      - {name: line_id, description: Source line ID., data_tests: [unique, not_null]}
+      - {name: anchor_line_id, description: Line that holds the freight total for this shipment. Own ID when not shared.}
+      - {name: loaded_at, description: When this version of the source row was loaded. Drives incremental updates.}
+      - {name: order_number, description: Purchase order or sales order number.}
+      - {name: shipment_number, description: Shipping notice or delivery note number.}
+      - {name: project_code, description: Funding project.}
+      - name: supplier_key
+        description: Link to dim_supplier.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_supplier'), field: supplier_key}}
+      - name: item_key
+        description: Link to dim_item.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_item'), field: item_key}}
+      - {name: brand, description: Brand name or Generic.}
+      - {name: country, description: Destination country., data_tests: [not_null]}
+      - name: fulfill_via
+        description: Direct Drop (supplier to client) or From RDC (through a distribution center).
+        data_tests:
+          - accepted_values: {arguments: {values: ['Direct Drop', 'From RDC']}}
+      - {name: is_from_rdc, description: True when shipped from a regional distribution center.}
+      - {name: inco_term, description: Delivery terms. Empty for distribution center lines.}
+      - name: shipment_mode
+        description: Transport mode.
+        data_tests:
+          - accepted_values: {arguments: {values: ['Air', 'Air Charter', 'Truck', 'Ocean', 'Not recorded']}}
+      - {name: manufacturing_site, description: Plant that made the item.}
+      - {name: is_first_line, description: Source flag for the first line designation.}
+      - {name: quote_date, description: Date the price quote went to the client.}
+      - {name: po_date, description: Date the purchase order went to the vendor. Direct orders only.}
+      - name: scheduled_date
+        description: Promised delivery date.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_date'), field: date_day}}
+      - {name: delivered_date, description: Actual delivery date., data_tests: [not_null]}
+      - {name: days_late, description: Delivered minus scheduled in days. Negative means early.}
+      - {name: is_late, description: True when delivered after the scheduled date., data_tests: [not_null]}
+      - {name: planned_lead_days, description: Days from purchase order to scheduled delivery.}
+      - {name: quantity_packs, description: Packs shipped.}
+      - {name: pack_price_usd, description: Price per pack.}
+      - {name: line_value_usd, description: Line value in US dollars., data_tests: [not_null]}
+      - {name: freight_usd, description: Freight cost. Shared by value where the source reports one shipment total.}
+      - {name: freight_basis, description: How the freight figure was obtained.}
+      - {name: insurance_usd, description: Insurance cost.}
+      - {name: weight_kg_reported, description: Weight where the source reports it on the line.}
+      - {name: benchmark_price_usd, description: Median pack price for the same item brand and channel over the prior 365 days.}
+      - {name: benchmark_lines, description: Lines behind the benchmark.}
+      - {name: price_vs_benchmark_pct, description: Price above or below benchmark. Empty with fewer than 5 benchmark lines.}
+      - {name: above_benchmark_usd, description: Amount paid above benchmark. Never negative.}
+      - {name: price_gap_type, description: Whether a high price is usual for the country or new.}
+
+  - name: mart_supplier_scorecard
+    description: Spend, delivery and price performance per parent supplier, direct orders only.
+    meta: {owner: strategic-sourcing, classification: internal}
+    columns:
+      - {name: supplier_parent, description: Parent company., data_tests: [unique, not_null]}
+      - {name: lines, description: Shipment lines.}
+      - {name: countries, description: Destination countries served.}
+      - {name: spend_usd, description: Total spend.}
+      - {name: late_rate, description: Share of lines delivered after the scheduled date.}
+      - {name: avg_days_late_when_late, description: Average days late among late lines.}
+      - {name: median_lead_days, description: Median planned lead time.}
+      - {name: above_benchmark_usd, description: Total paid above benchmark.}
+      - {name: benchmarked_spend_usd, description: Spend that has a usable benchmark.}
+      - {name: first_delivery, description: Earliest scheduled delivery.}
+      - {name: last_delivery, description: Latest scheduled delivery.}
+      - {name: spend_share, description: Share of all direct spend.}
+      - {name: above_benchmark_pct, description: Amount above benchmark as a share of benchmarked spend.}
+      - {name: has_enough_history, description: True with 30 or more lines.}
+      - {name: status, description: Suggested follow-up. Late rate of 10% or more, then price gap of 5% or more.}
+
+  - name: mart_price_opportunities
+    description: Items bought above their trailing benchmark price. An upper bound on savings.
+    meta: {owner: strategic-sourcing, classification: internal}
+    columns:
+      - {name: item_description, description: Item name.}
+      - {name: product_group, description: Top-level category.}
+      - {name: brand, description: Brand name or Generic.}
+      - {name: fulfill_via, description: Fulfillment channel.}
+      - {name: price_gap_type, description: Whether a high price is usual for the country or new.}
+      - {name: lines_above_benchmark, description: Lines priced more than 2% above benchmark.}
+      - {name: spend_usd, description: Spend on those lines.}
+      - {name: opportunity_usd, description: Amount above benchmark.}
+      - {name: opportunity_pct, description: Amount above benchmark as a share of that spend.}
+      - {name: latest_line, description: Most recent scheduled date.}
+
+  - name: mart_monthly_spend
+    description: Monthly spend, freight and late rate, next to the Brent oil price.
+    meta: {owner: procurement-finance, classification: internal}
+    columns:
+      - {name: month_start, description: First day of the month., data_tests: [unique, not_null]}
+      - {name: lines, description: Shipment lines scheduled in the month.}
+      - {name: spend_usd, description: Spend.}
+      - {name: freight_usd, description: Known freight cost.}
+      - {name: freight_pct_of_spend, description: Freight as a share of spend on lines with known freight.}
+      - {name: late_rate, description: Share of lines delivered late.}
+      - {name: brent_usd_per_bbl, description: Monthly average Brent price.}
+      - {name: is_complete, description: False after the last_complete_month setting.}
+
+  - name: mart_data_quality
+    description: Known source gaps, measured on every run.
+    meta: {owner: procurement-analytics, classification: internal}
+    columns:
+      - {name: check_name, description: What is checked., data_tests: [unique, not_null]}
+      - {name: lines_in_scope, description: Lines the check applies to.}
+      - {name: lines_affected, description: Lines with the issue.}
+      - {name: affected_pct, description: Affected share.}
+
+exposures:
+  - name: procurement_dashboard
+    type: dashboard
+    maturity: medium
+    description: Streamlit dashboard in dashboard/app.py.
+    owner: {name: procurement-analytics, email: analytics@example.com}
+    depends_on: [ref('fct_shipment_lines'), ref('dim_supplier'), ref('dim_item'), ref('mart_supplier_scorecard'), ref('mart_price_opportunities'), ref('mart_monthly_spend'), ref('mart_data_quality')]

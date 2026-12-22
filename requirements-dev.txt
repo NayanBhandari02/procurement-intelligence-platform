@@ -1,0 +1,731 @@
+# Exact versions for development and tests. Regenerate with: make lock
+agate==1.9.1
+    # via
+    #   -c requirements.txt
+    #   dbt-adapters
+    #   dbt-common
+    #   dbt-core
+alembic==1.20.1
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+altair==6.4.0
+    # via
+    #   -c requirements.txt
+    #   streamlit
+annotated-doc==0.0.7
+    # via
+    #   -c requirements.txt
+    #   fastapi
+annotated-types==0.8.0
+    # via
+    #   -c requirements.txt
+    #   pydantic
+anthropic==2.25.0
+    # via
+    #   -c requirements.txt
+    #   langchain-anthropic
+anyio==4.16.0
+    # via
+    #   -c requirements.txt
+    #   anthropic
+    #   fastapi
+    #   httpx
+    #   httpx2
+    #   langsmith
+    #   mlflow-skinny
+    #   starlette
+    #   streamlit
+attrs==26.1.0
+    # via
+    #   -c requirements.txt
+    #   jsonschema
+    #   referencing
+babel==2.19.0
+    # via
+    #   -c requirements.txt
+    #   agate
+cachetools==8.0.5
+    # via
+    #   -c requirements.txt
+    #   mlflow-skinny
+certifi==2026.11.20
+    # via
+    #   -c requirements.txt
+    #   databricks-sdk
+    #   httpcore
+    #   httpx
+    #   langchain-core
+    #   requests
+cffi==2.1.1 ; platform_python_implementation != 'PyPy'
+    # via
+    #   -c requirements.txt
+    #   cryptography
+charset-normalizer==3.5.3
+    # via
+    #   -c requirements.txt
+    #   requests
+click==8.5.1
+    # via
+    #   -c requirements.txt
+    #   dbt-core
+    #   mlflow-skinny
+    #   streamlit
+    #   uvicorn
+cloudpickle==3.1.3
+    # via
+    #   -c requirements.txt
+    #   joblib
+    #   mlflow-skinny
+colorama==0.4.6
+    # via
+    #   -c requirements.txt
+    #   dbt-common
+    #   pytest
+cryptography==51.0.1
+    # via
+    #   -c requirements.txt
+    #   google-auth
+daff==1.4.2
+    # via
+    #   -c requirements.txt
+    #   dbt-core
+databricks-sdk==0.180.0
+    # via
+    #   -c requirements.txt
+    #   mlflow-skinny
+dbt-adapters==1.25.0
+    # via
+    #   -c requirements.txt
+    #   dbt-core
+    #   dbt-duckdb
+dbt-common==1.39.0
+    # via
+    #   -c requirements.txt
+    #   dbt-adapters
+    #   dbt-core
+    #   dbt-duckdb
+dbt-core==1.12.8
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+    #   dbt-duckdb
+dbt-core-experimental-parser==2.0.15
+    # via
+    #   -c requirements.txt
+    #   dbt-core
+dbt-duckdb==1.12.0
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+dbt-extractor==0.6.0
+    # via
+    #   -c requirements.txt
+    #   dbt-core
+dbt-protos==1.0.658
+    # via
+    #   -c requirements.txt
+    #   dbt-adapters
+    #   dbt-common
+    #   dbt-core
+deepdiff==8.6.2
+    # via
+    #   -c requirements.txt
+    #   dbt-common
+distro==1.9.0
+    # via
+    #   -c requirements.txt
+    #   langsmith
+docstring-parser==0.18.0
+    # via
+    #   -c requirements.txt
+    #   anthropic
+duckdb==2.0.1
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+    #   dbt-duckdb
+fastapi==0.168.4
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+    #   mlflow-skinny
+formulaic==1.2.2
+    # via
+    #   -c requirements.txt
+    #   statsmodels
+gitdb==4.0.12
+    # via
+    #   -c requirements.txt
+    #   gitpython
+gitpython==3.2.1
+    # via
+    #   -c requirements.txt
+    #   mlflow-skinny
+google-auth==2.63.7
+    # via
+    #   -c requirements.txt
+    #   databricks-sdk
+h11==0.16.0
+    # via
+    #   -c requirements.txt
+    #   httpcore
+    #   httpcore2
+    #   uvicorn
+httpcore==1.0.9
+    # via
+    #   -c requirements.txt
+    #   httpx
+httpcore2==2.18.1 ; sys_platform != 'emscripten'
+    # via
+    #   -c requirements.txt
+    #   httpx2
+httpx==0.29.0
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+    #   langchain-core
+    #   langgraph-sdk
+httpx2==2.18.1
+    # via
+    #   -c requirements.txt
+    #   anthropic
+    #   langsmith
+httpx2-jsfetch==1.0 ; sys_platform == 'emscripten'
+    # via
+    #   -c requirements.txt
+    #   httpx2
+idna==3.22
+    # via
+    #   -c requirements.txt
+    #   anyio
+    #   httpx
+    #   httpx2
+    #   requests
+importlib-metadata==10.2.0
+    # via
+    #   -c requirements.txt
+    #   metricflow
+iniconfig==2.3.1
+    # via pytest
+interface-meta==2.0.1
+    # via
+    #   -c requirements.txt
+    #   formulaic
+isodate==0.7.2
+    # via
+    #   -c requirements.txt
+    #   agate
+    #   dbt-common
+itsdangerous==2.2.0
+    # via
+    #   -c requirements.txt
+    #   streamlit
+jinja2==3.1.6
+    # via
+    #   -c requirements.txt
+    #   altair
+    #   dbt-common
+    #   dbt-core
+    #   metricflow
+    #   pydeck
+jiter==0.21.0
+    # via
+    #   -c requirements.txt
+    #   anthropic
+joblib==1.6.0
+    # via
+    #   -c requirements.txt
+    #   scikit-learn
+jsonpatch==1.49
+    # via
+    #   -c requirements.txt
+    #   langchain-core
+jsonpointer==3.12
+    # via
+    #   -c requirements.txt
+    #   jsonpatch
+    #   langchain-core
+jsonschema==4.26.0
+    # via
+    #   -c requirements.txt
+    #   altair
+    #   dbt-common
+    #   dbt-core
+    #   metricflow
+jsonschema-specifications==2025.9.1
+    # via
+    #   -c requirements.txt
+    #   jsonschema
+langchain==1.7.1
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+langchain-anthropic==1.9.3
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+langchain-core==1.9.6
+    # via
+    #   -c requirements.txt
+    #   langchain
+    #   langchain-anthropic
+    #   langgraph
+    #   langgraph-checkpoint
+    #   langgraph-prebuilt
+    #   langgraph-sdk
+langchain-protocol==0.0.22
+    # via
+    #   -c requirements.txt
+    #   langchain-core
+    #   langgraph-sdk
+langgraph==1.3.6
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+    #   langchain
+langgraph-checkpoint==4.4.2
+    # via
+    #   -c requirements.txt
+    #   langgraph
+    #   langgraph-prebuilt
+langgraph-prebuilt==1.2.0
+    # via
+    #   -c requirements.txt
+    #   langgraph
+langgraph-sdk==0.4.17
+    # via
+    #   -c requirements.txt
+    #   langgraph
+langsmith==0.18.2
+    # via
+    #   -c requirements.txt
+    #   langchain-core
+lazy-importer==0.1.0 ; python_full_version < '3.15'
+    # via
+    #   -c requirements.txt
+    #   importlib-metadata
+leather==0.4.1
+    # via
+    #   -c requirements.txt
+    #   agate
+mako==1.4.3
+    # via
+    #   -c requirements.txt
+    #   alembic
+markupsafe==3.0.4
+    # via
+    #   -c requirements.txt
+    #   jinja2
+    #   mako
+mashumaro==3.17
+    # via
+    #   -c requirements.txt
+    #   dbt-adapters
+    #   dbt-common
+    #   dbt-core
+meteorjson==3.13.0
+    # via
+    #   -c requirements.txt
+    #   langgraph-sdk
+    #   langsmith
+metricflow==0.214.0
+    # via
+    #   -c requirements.txt
+    #   dbt-core
+mlflow-skinny==3.19.0
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+more-itertools==10.8.0
+    # via
+    #   -c requirements.txt
+    #   metricflow
+msgpack==1.2.4
+    # via
+    #   -c requirements.txt
+    #   mashumaro
+narwhals==2.31.0
+    # via
+    #   -c requirements.txt
+    #   altair
+    #   formulaic
+    #   plotly
+    #   scikit-learn
+networkx==3.7
+    # via
+    #   -c requirements.txt
+    #   dbt-core
+numpy==2.5.5
+    # via
+    #   -c requirements.txt
+    #   formulaic
+    #   pandas
+    #   patsy
+    #   pydeck
+    #   scikit-learn
+    #   scipy
+    #   statsmodels
+    #   streamlit
+    #   xgboost-cpu
+opentelemetry-api==1.46.2
+    # via
+    #   -c requirements.txt
+    #   anthropic
+    #   dbt-common
+    #   dbt-core
+    #   fastapi
+    #   mlflow-skinny
+    #   opentelemetry-sdk
+    #   opentelemetry-semantic-conventions
+opentelemetry-proto==1.46.2
+    # via
+    #   -c requirements.txt
+    #   mlflow-skinny
+opentelemetry-sdk==1.46.2
+    # via
+    #   -c requirements.txt
+    #   mlflow-skinny
+opentelemetry-semantic-conventions==0.67b2
+    # via
+    #   -c requirements.txt
+    #   opentelemetry-sdk
+orderly-set==5.5.0
+    # via
+    #   -c requirements.txt
+    #   deepdiff
+ormsgpack==1.13.1
+    # via
+    #   -c requirements.txt
+    #   langgraph-checkpoint
+packaging==26.4
+    # via
+    #   -c requirements.txt
+    #   altair
+    #   dbt-core
+    #   langchain-core
+    #   langsmith
+    #   mlflow-skinny
+    #   patsy
+    #   plotly
+    #   pytest
+    #   statsmodels
+    #   streamlit
+pandas==3.1.2
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+    #   formulaic
+    #   statsmodels
+    #   streamlit
+parsedatetime==2.7
+    # via
+    #   -c requirements.txt
+    #   agate
+pathspec==1.0.4
+    # via
+    #   -c requirements.txt
+    #   dbt-common
+    #   dbt-core
+patsy==1.0.3
+    # via
+    #   -c requirements.txt
+    #   statsmodels
+pillow==13.0.0
+    # via
+    #   -c requirements.txt
+    #   streamlit
+plotly==7.2.0
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+pluggy==1.7.0
+    # via pytest
+protobuf==6.33.6
+    # via
+    #   -c requirements.txt
+    #   databricks-sdk
+    #   dbt-adapters
+    #   dbt-common
+    #   dbt-core
+    #   dbt-protos
+    #   mlflow-skinny
+    #   opentelemetry-proto
+    #   streamlit
+pyarrow==26.0.1
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+    #   streamlit
+pyasn1==0.6.5
+    # via
+    #   -c requirements.txt
+    #   pyasn1-modules
+pyasn1-modules==0.4.2
+    # via
+    #   -c requirements.txt
+    #   google-auth
+pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
+    # via
+    #   -c requirements.txt
+    #   cffi
+pydantic==2.14.4
+    # via
+    #   -c requirements.txt
+    #   anthropic
+    #   dbt-core
+    #   fastapi
+    #   langchain
+    #   langchain-anthropic
+    #   langchain-core
+    #   langgraph
+    #   langsmith
+    #   metricflow
+    #   mlflow-skinny
+pydantic-core==2.50.5
+    # via
+    #   -c requirements.txt
+    #   pydantic
+pydeck==0.9.4
+    # via
+    #   -c requirements.txt
+    #   streamlit
+pygments==2.21.1
+    # via pytest
+pytest==9.2.0
+    # via procurement-intelligence-platform (pyproject.toml)
+python-dateutil==2.9.0.post0
+    # via
+    #   -c requirements.txt
+    #   dbt-common
+    #   metricflow
+    #   pandas
+python-dotenv==1.2.4
+    # via
+    #   -c requirements.txt
+    #   dbt-core
+    #   mlflow-skinny
+python-multipart==0.0.37
+    # via
+    #   -c requirements.txt
+    #   mlflow-skinny
+    #   streamlit
+python-slugify==9.2.1
+    # via
+    #   -c requirements.txt
+    #   agate
+pytimeparse==1.1.10
+    # via
+    #   -c requirements.txt
+    #   agate
+pytz==2026.6
+    # via
+    #   -c requirements.txt
+    #   dbt-adapters
+    #   dbt-core
+pyyaml==6.0.5
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+    #   dbt-core
+    #   langchain-core
+    #   metricflow
+    #   mlflow-skinny
+rapidfuzz==3.14.7
+    # via
+    #   -c requirements.txt
+    #   metricflow
+referencing==0.37.0
+    # via
+    #   -c requirements.txt
+    #   jsonschema
+    #   jsonschema-specifications
+    #   metricflow
+requests==2.34.2
+    # via
+    #   -c requirements.txt
+    #   databricks-sdk
+    #   dbt-common
+    #   dbt-core
+    #   langsmith
+    #   mlflow-skinny
+    #   requests-toolbelt
+    #   snowplow-tracker
+    #   streamlit
+requests-toolbelt==1.0.0
+    # via
+    #   -c requirements.txt
+    #   langsmith
+rpds-py==2026.9.1
+    # via
+    #   -c requirements.txt
+    #   jsonschema
+    #   referencing
+ruff==0.17.8
+    # via procurement-intelligence-platform (pyproject.toml)
+scikit-learn==1.10.0
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+scipy==1.18.1
+    # via
+    #   -c requirements.txt
+    #   formulaic
+    #   scikit-learn
+    #   statsmodels
+    #   xgboost-cpu
+six==1.17.0
+    # via
+    #   -c requirements.txt
+    #   python-dateutil
+smmap==5.0.3
+    # via
+    #   -c requirements.txt
+    #   gitdb
+sniffio==1.3.1
+    # via
+    #   -c requirements.txt
+    #   anthropic
+    #   langsmith
+snowplow-tracker==1.1.1
+    # via
+    #   -c requirements.txt
+    #   dbt-core
+sqlalchemy==2.1.10
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+    #   alembic
+sqlglot==30.41.0
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+    #   metricflow
+sqlparse==0.6.1
+    # via
+    #   -c requirements.txt
+    #   dbt-core
+    #   mlflow-skinny
+starlette==1.11.2
+    # via
+    #   -c requirements.txt
+    #   fastapi
+    #   mlflow-skinny
+    #   streamlit
+statsmodels==0.15.0
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+streamlit==1.69.0
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+tabulate==0.10.0
+    # via
+    #   -c requirements.txt
+    #   metricflow
+tenacity==9.2.1
+    # via
+    #   -c requirements.txt
+    #   langchain-core
+text-unidecode==1.3
+    # via
+    #   -c requirements.txt
+    #   python-slugify
+threadpoolctl==3.8.0
+    # via
+    #   -c requirements.txt
+    #   scikit-learn
+truststore==0.10.5 ; sys_platform != 'emscripten'
+    # via
+    #   -c requirements.txt
+    #   anthropic
+    #   httpcore2
+    #   httpx2
+typing-extensions==4.16.0
+    # via
+    #   -c requirements.txt
+    #   alembic
+    #   altair
+    #   anthropic
+    #   anyio
+    #   dbt-adapters
+    #   dbt-common
+    #   dbt-core
+    #   fastapi
+    #   formulaic
+    #   httpx2
+    #   langchain-core
+    #   langchain-protocol
+    #   langsmith
+    #   mashumaro
+    #   metricflow
+    #   mlflow-skinny
+    #   opentelemetry-api
+    #   opentelemetry-sdk
+    #   opentelemetry-semantic-conventions
+    #   pydantic
+    #   pydantic-core
+    #   referencing
+    #   snowplow-tracker
+    #   sqlalchemy
+    #   starlette
+    #   streamlit
+    #   typing-inspection
+typing-inspection==0.4.5
+    # via
+    #   -c requirements.txt
+    #   fastapi
+    #   pydantic
+tzdata==2026.6 ; sys_platform == 'emscripten' or sys_platform == 'win32'
+    # via
+    #   -c requirements.txt
+    #   agate
+    #   pandas
+urllib3==2.8.1
+    # via
+    #   -c requirements.txt
+    #   databricks-sdk
+    #   requests
+uuid-utils==1.3.0
+    # via
+    #   -c requirements.txt
+    #   langchain-core
+    #   langsmith
+uvicorn==0.58.0
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+    #   mlflow-skinny
+    #   streamlit
+watchdog==7.1.1 ; sys_platform != 'emscripten'
+    # via
+    #   -c requirements.txt
+    #   streamlit
+websockets==17.4
+    # via
+    #   -c requirements.txt
+    #   langgraph-sdk
+    #   langsmith
+    #   streamlit
+wrapt==2.5.2
+    # via
+    #   -c requirements.txt
+    #   formulaic
+xgboost-cpu==3.5.0
+    # via
+    #   -c requirements.txt
+    #   procurement-intelligence-platform (pyproject.toml)
+xxhash==4.1.0
+    # via
+    #   -c requirements.txt
+    #   langgraph
+    #   langsmith
+zipp==4.1.2
+    # via
+    #   -c requirements.txt
+    #   importlib-metadata
+zstandard==0.26.0
+    # via
+    #   -c requirements.txt
+    #   langsmith

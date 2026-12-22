@@ -1,0 +1,14 @@
+.venv/
+.venv-airflow/
+build/
+warehouse/target/
+warehouse/logs/
+warehouse/dbt_packages/
+warehouse/.user.yml
+logs/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.env
+.DS_Store

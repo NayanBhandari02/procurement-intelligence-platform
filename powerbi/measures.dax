@@ -1,0 +1,36 @@
+// Create these in a measures table. Table names match the exported files in build/bi_exports.
+
+Spend = SUM ( fct_shipment_lines[line_value_usd] )
+
+Lines = COUNTROWS ( fct_shipment_lines )
+
+Late Lines = CALCULATE ( [Lines], fct_shipment_lines[is_late] = TRUE () )
+
+Late Rate = DIVIDE ( [Late Lines], [Lines] )
+
+Spend Last Year = CALCULATE ( [Spend], SAMEPERIODLASTYEAR ( dim_date[date_day] ) )
+
+Spend Growth = DIVIDE ( [Spend] - [Spend Last Year], [Spend Last Year] )
+
+Known Freight = SUM ( fct_shipment_lines[freight_usd] )
+
+// Lines with unknown freight are left out of both sides, otherwise the ratio reads too low.
+Freight Share =
+DIVIDE (
+    [Known Freight],
+    CALCULATE ( [Spend], NOT ISBLANK ( fct_shipment_lines[freight_usd] ) )
+)
+
+Above Benchmark =
+CALCULATE (
+    SUM ( fct_shipment_lines[above_benchmark_usd] ),
+    fct_shipment_lines[price_vs_benchmark_pct] > 0.02
+)
+
+Supplier Spend Share =
+DIVIDE (
+    [Spend],
+    CALCULATE ( [Spend], REMOVEFILTERS ( dim_supplier ), dim_supplier[is_internal] = FALSE () )
+)
+
+High Risk Lines = CALCULATE ( [Lines], late_risk_scores[risk_band] = "High" )

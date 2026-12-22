@@ -1,0 +1,15 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    description: Source extracts exactly as published, every column stored as text. See data/source/MANIFEST.yml.
+    tables:
+      - name: scms_delivery_history
+        description: USAID SCMS delivery history, one row per shipment line.
+        columns:
+          - name: id
+            data_tests: [unique, not_null]
+      - name: brent_monthly
+        description: EIA Brent crude spot price, monthly average.
+      - name: load_audit
+        description: One row per loaded file, with its hash and counts of inserted, updated and unchanged rows.

@@ -1,0 +1,18 @@
+services:
+  api:
+    build: .
+    image: procurement-intelligence
+    ports: ["8000:8000"]
+    environment:
+      AGENT_MODEL: ${AGENT_MODEL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AGENT_DAILY_LIMIT: ${AGENT_DAILY_LIMIT:-100}
+  dashboard:
+    image: procurement-intelligence
+    depends_on: [api]
+    command: streamlit run dashboard/app.py --server.address 0.0.0.0 --server.port 8501 --server.headless true
+    ports: ["8501:8501"]
+    environment:
+      AGENT_MODEL: ${AGENT_MODEL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AGENT_DAILY_LIMIT: ${AGENT_DAILY_LIMIT:-100}
