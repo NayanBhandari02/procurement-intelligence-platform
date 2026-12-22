@@ -146,8 +146,8 @@ def order_form() -> None:
     """Enter an order that is not in the data and score it."""
     st.subheader("Score a new order")
     st.caption(
-        "A demonstration. The model learned from data that ends in 2015, so dates are limited to the last period "
-        "it was trained for. Do not use it for real orders."
+        "This is a demo. The data ends in 2015, so you can only pick dates from the last period the model was "
+        "trained for."
     )
     history = past_lines(VERSION)
     first_day, last_day = predict.allowed_dates()
@@ -201,7 +201,7 @@ def order_form() -> None:
         st.write(f"- {row.reason}: {'raises' if row.effect > 0 else 'lowers'} the risk by {points:.0f} points")
     st.caption(
         f"Based on {result.supplier_lines:,} past lines from this supplier and {result.country_lines:,} to this "
-        "country. Reasons show what the model responded to, not proven causes."
+        "country. These are the inputs that changed the score, which may not be what causes a delay."
     )
 
 
@@ -214,7 +214,7 @@ for col in ("line_value_usd", "above_benchmark_usd"):
 
 st.title("Procurement performance")
 first, last = int(lines["year"].min()), int(lines["year"].max())
-st.caption(f"USAID supply chain shipments, {first} to {last}. Real public data.")
+st.caption(f"USAID supply chain shipments, {first} to {last}.")
 
 c1, c2, c3 = st.columns([2, 1, 1])
 years = c1.slider("Scheduled delivery year", first, last, (first, last))
@@ -416,8 +416,7 @@ with delivery:
     k[2].metric("All lines", f"{model['late_rate']:.0%} late")
     st.caption(
         "January 2014 to September 2015. The model is retrained each quarter and scored on lines it had not "
-        "seen. Its lead over the simple ranking is within the margin of error, so treat it as promising, "
-        "not proven."
+        "seen. The difference between the model and the simple ranking is within the margin of error."
     )
     scored = load("""select r.quarter, r.risk_band, r.late_risk, f.line_id, d.supplier_parent, f.country,
                      f.scheduled_date, f.line_value_usd, f.is_late
@@ -490,7 +489,7 @@ with ask:
     if AGENT_MODEL:
         st.caption(f"Answers come from a language model ({AGENT_MODEL}) reading this data. Check important figures.")
     else:
-        st.caption("Offline mode answers a fixed set of questions. Set AGENT_MODEL to use a language model.")
+        st.caption("Answers common questions about suppliers, prices, delivery risk, countries and the forecast.")
     examples = [
         "Which suppliers deliver late?",
         "Where are we paying above benchmark?",

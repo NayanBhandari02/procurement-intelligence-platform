@@ -1,26 +1,20 @@
 # Procurement intelligence platform
 
-An end-to-end procurement analytics project on real purchasing data: 10,324 shipment lines worth $1.63 billion, bought for USAID health programs between 2006 and 2015. It loads and tests the data, measures suppliers, finds price gaps, predicts late deliveries, and answers common questions with a rule-based assistant. A language model can be added, but has not been tested with a live one.
+This project takes ten years of USAID health shipments (10,324 lines, $1.63 billion, 2006 to 2015) and looks at where deliveries run late, where prices are high, and whether late deliveries can be predicted in advance. It includes the data pipeline, a dbt warehouse, two forecasting models, an API and a Streamlit dashboard.
 
 ![Dashboard overview](docs/images/overview.png)
 
-## What the data shows
+## Findings
 
-- **Distribution centers are the delivery problem.** 17.2% of lines shipped from regional distribution centers arrived late, against 5.3% shipped directly by suppliers. In 2014 the gap was 35% to 2%.
-- **Two suppliers account for most direct delays.** Orgenics and Aurobindo made 192 of the 259 late direct deliveries.
-- **Prices ran $16.0M above benchmark**, on $1.53 billion of spend that could be compared. $9.1M of that is a price the country always pays, so it needs a contract negotiation. $3.4M is above what the country usually pays, so it is worth checking order by order. The other $3.6M has too little country history to say. These are upper bounds, not confirmed savings.
+Most of the late deliveries come from the regional distribution centers. 17.2% of the lines they shipped were late, compared with 5.3% of lines shipped straight from suppliers. In 2014 the gap was 35% to 2%.
 
-## Stack
+Among the direct shipments, two suppliers stand out. Orgenics and Aurobindo were behind 192 of the 259 late deliveries.
 
-| Layer | Tools |
-|---|---|
-| Ingestion | Python, checksums and row counts checked against a manifest |
-| Warehouse | DuckDB, dbt (star schema, 32 data tests) |
-| Orchestration | Airflow |
-| Machine learning | scikit-learn, XGBoost, statsmodels, MLflow |
-| Assistant | LangGraph and SQLGlot with fixed rules. LangChain connects an optional language model |
-| Serving | FastAPI, Streamlit, Plotly, Power BI export |
-| Delivery | Docker, GitHub Actions, pytest, Ruff, Azure Container Apps templates, Streamlit hosting |
+On price, $1.53 billion of spend had enough history to compare, and it came in $16.0M above benchmark. About $9.1M of that is countries paying their usual price, which only a new contract would change. Another $3.4M is above what the country normally pays and is worth checking order by order. The remaining $3.6M doesn't have enough country history to tell. Treat all of these as upper limits, since not every dollar above benchmark could have been saved.
+
+## How it works
+
+Source files are checked against a manifest and loaded into DuckDB as text. dbt cleans them and builds a star schema, and the models, dashboard, API and Power BI export all read from that.
 
 ```mermaid
 flowchart LR
@@ -34,9 +28,11 @@ flowchart LR
   G --> H
 ```
 
-## Run it
+The models use scikit-learn, XGBoost and statsmodels, with runs logged in MLflow. The API is FastAPI. There is an Airflow DAG for scheduling, and GitHub Actions runs the checks.
 
-You need Python 3.12 or 3.13. The data is included.
+## Running it
+
+You need Python 3.12 or 3.13. The data is in the repo.
 
 ```bash
 python -m venv .venv
@@ -47,28 +43,20 @@ python -m procure.pipeline       # about a minute
 streamlit run dashboard/app.py
 ```
 
-Other commands:
+Some other useful commands:
 
 ```bash
-pytest                              # tests, after the pipeline has run
-python -m procure.replay            # proves incremental loading matches a full rebuild
-uvicorn procure.api:app --reload    # API, with docs at http://localhost:8000/docs
+pytest                              # run the pipeline first
+python -m procure.replay            # compares incremental loading with a full rebuild
+uvicorn procure.api:app --reload    # API docs at http://localhost:8000/docs
 docker compose up --build           # API on port 8000, dashboard on port 8501
 ```
 
-The assistant follows fixed rules for a set of common questions, so it needs no API key. To let it answer other questions with Claude, which is optional and not yet tested live, copy `.env.example` to `.env`, add your key, then:
-
-```bash
-set -a; source .env; set +a      # load the settings into this terminal
-python -m procure.agent.check    # about ten questions with known answers, costs a little
-streamlit run dashboard/app.py
-```
-
-It stops after 100 questions a day unless you change `AGENT_DAILY_LIMIT`. Other providers need their LangChain package installed.
+The dashboard has an Ask tab that answers a set of common questions using fixed rules. It can be connected to a language model through the settings in `.env.example`, though that hasn't been tried with a live model yet.
 
 ## Pipeline steps
 
-Each step has its own file and its own command, `python -m procure.pipeline <step>`. When a step fails, the log names the step and the file. A model step refuses to run on out-of-date input and says which step to run first.
+You can run any step on its own with `python -m procure.pipeline <step>`. If one fails, the log says which step it was and which file to look in.
 
 | Step | What it does | Code | Tests |
 |---|---|---|---|
@@ -82,69 +70,67 @@ Each step has its own file and its own command, `python -m procure.pipeline <ste
 | `forecast` | Forecasts spend | `src/procure/ml/forecast.py` | `test_forecast.py` |
 | `export` | Writes files for Power BI | `src/procure/export.py` | `test_export.py` |
 
-`src/procure/ml/predict.py` scores a new order entered in the dashboard's Delivery risk tab, with the main reasons. It is not a pipeline step. A test checks that entering a past shipment gives its published score. The form is a demonstration: it only accepts dates from the last period the model was trained for, in 2015.
-
-`src/procure/pipeline.py` only runs the steps in order. `test_pipeline.py` checks that Airflow and GitHub Actions run the same ones.
-
-## New data
-
-Put a CSV in `data/incoming` and run the pipeline again. [The naming rules are here](data/incoming/README.md).
-
-- **Loading** adds new rows, replaces changed ones and skips the rest. Each file loads once, and a bad file changes nothing.
-- **Preprocessing** rewrites only the shipment lines affected. That includes neighbors: a corrected freight total changes every line in its shipment, and a corrected price changes later benchmarks. Summary tables are small and rebuilt each time.
-- **Training** runs only when the data or the model code changed.
-- A change to the SQL triggers a full rebuild automatically. `--full-refresh` forces one.
-
-`python -m procure.replay` loads the real history as of the end of 2014, then each quarter of 2015 as a separate file, and checks that the result equals a full rebuild. The tests do the same with corrected rows.
-
-## Testing and deployment
-
-Every pull request and every push to `main` runs the linter, then each pipeline step separately, the tests and the incremental check on Python 3.12 and 3.13. The EDA report, model results and logs are kept for 14 days. If all of that passes, it builds the Docker image and checks that the API and dashboard respond. Package versions are pinned. Run `make ci` for the same checks on your own machine, apart from the Docker image.
-
-- [Host the dashboard on Streamlit](docs/hosting.md)
-- [Deploy to Azure](infra/README.md), which stays off until you turn it on
-
-## Design decisions
-
-**Freight is shared across a shipment.** On 2,445 lines the freight cell only says "See ASN-93 (ID#:1281)", pointing at another line that holds the total. Treating those as zero would misstate cost per line. The pipeline follows each reference and splits the total by line value. A test confirms that no money is created or lost.
-
-**Price benchmarks only look back.** Each price is compared with the median for the same item, brand and channel over the previous 365 days, with at least five purchases. A second benchmark for the same country separates standing price tiers from unusual purchases.
-
-**Supplier names are grouped by hand.** The source spells some companies several ways. `supplier_parent_map.csv` links 20 names to 8 parent companies, and a test checks that every name in the map exists. Someone with supplier knowledge should confirm these groupings.
-
-**The assistant cannot act alone.** Its SQL is parsed and limited to approved tables, the connection is read-only, and file access is off. Any supplier action pauses until a person approves it. Every tool call is logged.
-
-## Model results
-
-Both models were designed on data up to 2013 and tested on January 2014 to September 2015.
-
-**Late deliveries.** Of the 10% of lines the model ranks riskiest each quarter, 32% arrived late. Ranking by the supplier's past late rate gives 24%, and the overall rate is 14%. The 95% range for the gain over the simple ranking is -5 to +20 points, so the improvement is promising but not proven. An earlier version, trained once and never updated, did worse than the simple ranking on the same test period. That is why the model now retrains every quarter, and it also means the test period was not completely untouched.
+The Delivery risk tab also has a form for scoring a new order, which uses `src/procure/ml/predict.py`. It's there as a demo and only takes dates from the second half of 2015, the last period the model was trained for.
 
 ![Scoring a new order](docs/images/delivery_risk.png)
 
-**Spend forecast.** Nothing tested beat "same month last year", so that is what gets published. It misses quarterly spend by 29% on average. Large, irregular orders drive the total, and an order pipeline would help more than a better algorithm.
+## Adding data
 
-## Limits
+Drop a CSV into `data/incoming` and run the pipeline again. The file naming rules are in [data/incoming/README.md](data/incoming/README.md).
 
-- This is health commodity purchasing, not airline purchasing. The methods carry over; the findings do not.
-- The data ends in 2015 and tails off after September.
-- Distribution center lines do not name the original supplier, so two thirds of spend is missing from the supplier scorecard.
-- The scheduled date may have been revised before delivery. If so, true late rates are higher.
-- DuckDB suits this size of data and one writer at a time. A team deployment would move to a shared warehouse such as Snowflake or Azure, with changes to the date parsing and other DuckDB-specific SQL.
+Only new and changed rows get loaded. The transform step then updates the shipment lines affected by them, which can be more than the rows you added: correcting a freight total changes every line in that shipment, and correcting a price changes the benchmarks that come after it. The models retrain if the data or their code has changed. Editing the SQL causes a full rebuild, and you can force one with `--full-refresh`.
+
+To check that this works, `python -m procure.replay` loads the history up to the end of 2014, adds 2015 one quarter at a time, and compares the result with a full rebuild.
+
+## Tests and deployment
+
+GitHub Actions runs the linter, every pipeline step, the tests and the replay check on Python 3.12 and 3.13, then builds the Docker image and makes sure the API and dashboard start. `make ci` runs the same checks locally, except for Docker.
+
+The dashboard can be hosted for free on Streamlit ([guide](docs/hosting.md)). There are also [Azure templates](infra/README.md), which compile but haven't been deployed.
+
+## Notes on the approach
+
+Freight was the messiest part of the data. On 2,445 lines the freight cell only says something like "See ASN-93 (ID#:1281)", meaning the cost is recorded on another line. Counting those as zero would make some lines look far cheaper than they were, so the pipeline follows the reference and splits the total across the shipment by line value.
+
+Each price is compared with the median for the same item, brand and channel over the previous year, as long as there were at least five purchases. A second benchmark within the same country helps separate a country's usual price from a one-off.
+
+Some companies appear under several names. `supplier_parent_map.csv` groups 20 names under 8 parent companies. This was done by hand, and someone who knows the suppliers should check it.
+
+The Ask tab can only read approved tables. It can suggest a follow-up with a supplier, such as a performance meeting, but nothing is recorded until someone approves it.
+
+## Model results
+
+Both models were designed using data up to 2013 and tested on January 2014 to September 2015.
+
+For late deliveries, the model ranks each quarter's lines by risk. 32% of its top 10% turned out to be late. Ranking by the supplier's past late rate gets 24%, and the average across all lines is 14%. The sample is small enough that the difference could be chance: the 95% range runs from 5 points worse to 20 points better.
+
+The first version was trained once and did worse than the supplier ranking on the test period, so the model now retrains every quarter. That change was made after seeing test results, which means the test isn't completely clean.
+
+For spend, none of the methods tried did better than repeating the same month from the year before, so the forecast does that. It's off by 29% per quarter on average, mostly because a few large orders make up so much of the total. Knowing which orders are in the pipeline would probably help more than a different model.
+
+## Limitations
+
+The data covers health commodities, so the findings won't carry over to other kinds of purchasing. It stops in 2015 and thins out after September of that year.
+
+Lines from distribution centers don't name the original supplier. That leaves about two thirds of spend out of the supplier scorecard.
+
+If scheduled dates were changed before delivery, the real late rates are higher than the ones shown here.
+
+DuckDB allows one writer at a time, which is fine at this size. A team would need a shared warehouse, and some of the SQL, mainly the date parsing, would have to change.
 
 ## Data sources
 
-- [Supply Chain Shipment Pricing Data](https://data.usaid.gov/d/a3rc-nmf6), USAID. The official site could not be reached, so the file came from a public copy on GitHub.
-- [Europe Brent spot price](https://www.eia.gov/dnav/pet/hist/RBRTEd.htm), U.S. Energy Information Administration.
+- [Supply Chain Shipment Pricing Data](https://data.usaid.gov/d/a3rc-nmf6) from USAID. The official site was unavailable, so the file came from a public copy on GitHub.
+- [Europe Brent spot price](https://www.eia.gov/dnav/pet/hist/RBRTEd.htm) from the U.S. Energy Information Administration.
 
-`data/source/MANIFEST.yml` records where each file came from and its checksum.
+Where each file came from is recorded in `data/source/MANIFEST.yml`, along with its checksum.
 
-## Layout
+## Folders
 
 ```
 data/source/      published files and manifest
 data/incoming/    new data files
-src/procure/      ingestion, pipeline, models, agent, API
+src/procure/      ingestion, pipeline, models, Ask tab, API
 warehouse/        dbt project
 dashboard/        Streamlit app
 orchestration/    Airflow schedule
