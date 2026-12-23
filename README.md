@@ -2,7 +2,7 @@
 
 I used ten years of USAID health shipments (10,324 lines worth $1.63 billion, 2006 to 2015) to see where deliveries run late, where prices are high, and whether a late delivery can be predicted a month ahead. The repo has the data pipeline, a dbt warehouse, a late-delivery model, a spend forecast, an API and a dashboard.
 
-[Open the live dashboard](https://procurement-dashboard.gentlemeadow-f1afb6ff.southcentralus.azurecontainerapps.io). It shuts down when nobody is using it, so the first load can take a minute.
+The dashboard is live on [Streamlit](https://nayanbhandari02-procurement-intelligence-pl-dashboardapp-lvxa12.streamlit.app/) and on [Azure](https://procurement-dashboard.gentlemeadow-f1afb6ff.southcentralus.azurecontainerapps.io). Both run the same code and go to sleep when nobody is using them, so the first load can take a minute.
 
 ![Dashboard overview](docs/images/overview.png)
 
