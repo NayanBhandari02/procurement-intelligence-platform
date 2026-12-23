@@ -6,7 +6,7 @@ The templates have not been deployed yet. Expect to fix small things the first t
 
 ## One-time setup
 
-You need an Azure subscription, the [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) and the Owner role on the subscription. Change the first three lines.
+You need an Azure subscription with the Owner role, the [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), and the [GitHub CLI](https://cli.github.com) signed in to the account that owns the repository. Change the first three lines.
 
 ```bash
 GROUP=procurement-demo
@@ -20,10 +20,12 @@ done
 az group create --name $GROUP --location southcentralus
 az deployment group create --resource-group $GROUP --template-file infra/foundation.bicep --parameters registryName=$REGISTRY
 
-# Let GitHub deploy from the main branch, without a stored password
+# Let GitHub deploy from the main branch, without a stored password.
+# GitHub decides how it names the repository to Azure, so ask it. Newer repositories include ID numbers.
+SUBJECT=$(gh api repos/$REPO/actions/oidc/customization/sub --jq ".sub_claim_prefix // \"repo:$REPO\"")
 CLIENT_ID=$(az ad app create --display-name procurement-github --query appId --output tsv)
 az ad sp create --id $CLIENT_ID
-az ad app federated-credential create --id $CLIENT_ID --parameters "{\"name\":\"main\",\"issuer\":\"https://token.actions.githubusercontent.com\",\"subject\":\"repo:$REPO:ref:refs/heads/main\",\"audiences\":[\"api://AzureADTokenExchange\"]}"
+az ad app federated-credential create --id $CLIENT_ID --parameters "{\"name\":\"main\",\"issuer\":\"https://token.actions.githubusercontent.com\",\"subject\":\"$SUBJECT:ref:refs/heads/main\",\"audiences\":[\"api://AzureADTokenExchange\"]}"
 az role assignment create --assignee $CLIENT_ID --role Contributor --scope $(az group show --name $GROUP --query id --output tsv)
 
 echo "Client: $CLIENT_ID"
