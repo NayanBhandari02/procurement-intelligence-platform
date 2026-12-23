@@ -57,6 +57,7 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = [for item in apps: {
   properties: {
     managedEnvironmentId: appEnv.id
     configuration: {
+      activeRevisionsMode: 'Single' // sticky sessions need this
       ingress: {
         external: item.public
         targetPort: item.port

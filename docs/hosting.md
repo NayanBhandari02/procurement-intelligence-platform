@@ -9,6 +9,6 @@ This is the simplest way to share the dashboard. The app builds its own data on 
 
 The app goes to sleep when nobody uses it. Anyone who can view it can wake it with the button on the page. Every push to `main` updates it.
 
-**Keep it in the free offline mode if the app is public.** If you add `AGENT_MODEL` and an API key in the app's Secrets, every visitor's question is charged to your key. Restrict who can view the app first.
+If the app is public, leave the language model off. If you add `AGENT_MODEL` and an API key in the app's Secrets, every visitor's question is charged to your key, so restrict who can view it first.
 
 Supplier actions approved in the hosted app are not kept when it restarts.

@@ -1,8 +1,6 @@
 # Host it on Azure
 
-GitHub Actions tests every change, builds the image and, once you switch it on, deploys it to Azure Container Apps. The apps stop when idle. The registry and logs still cost a little each month, so check current prices first.
-
-The templates have not been deployed yet. Expect to fix small things the first time.
+Once this is set up, every push to `main` that passes the checks is deployed to Azure Container Apps. The apps shut down when idle, but the registry and logs still cost a little each month, so check current prices first.
 
 ## One-time setup
 
@@ -57,7 +55,7 @@ Without this, the Ask tab runs in the free offline mode. In the same GitHub sett
 
 Run the workflow again. The key is stored as a Container Apps secret.
 
-**The dashboard is public, so anyone with the address can spend your credit.** The daily limit starts again when the app restarts, which happens whenever it has been idle. Treat it as a brake, and set a monthly spend limit in the Claude Console as the real cap. To turn the model off, delete the `AGENT_MODEL` variable and run the workflow again.
+The dashboard is public, so anyone with the address can use up your credit. The daily limit resets when the app restarts, which happens after it has been idle, so set a monthly spend limit in the Claude Console as well. To turn the model off, delete the `AGENT_MODEL` variable and run the workflow again.
 
 ## Turn it off
 
@@ -68,6 +66,6 @@ az group delete --name $GROUP
 az ad app delete --id $CLIENT_ID
 ```
 
-## What this does not do
+## Known gaps
 
-The warehouse is still DuckDB, built into the image. New data ships as a commit to `data/incoming`. Agent approvals and logs are lost when the app stops, so a real deployment needs a database for them. Moving the dbt models to Azure Databricks is the next step. It needs some SQL changes and a workspace to test in.
+The DuckDB file is built into the image, so adding data means committing it to `data/incoming`. Approvals and logs from the Ask tab are lost when the app stops, and a real deployment would keep them in a database.

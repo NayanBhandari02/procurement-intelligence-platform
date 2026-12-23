@@ -1,6 +1,8 @@
 # Procurement intelligence platform
 
-This project takes ten years of USAID health shipments (10,324 lines, $1.63 billion, 2006 to 2015) and looks at where deliveries run late, where prices are high, and whether late deliveries can be predicted in advance. It includes the data pipeline, a dbt warehouse, two forecasting models, an API and a Streamlit dashboard.
+I used ten years of USAID health shipments (10,324 lines worth $1.63 billion, 2006 to 2015) to see where deliveries run late, where prices are high, and whether a late delivery can be predicted a month ahead. The repo has the data pipeline, a dbt warehouse, a late-delivery model, a spend forecast, an API and a dashboard.
+
+[Open the live dashboard](https://procurement-dashboard.gentlemeadow-f1afb6ff.southcentralus.azurecontainerapps.io). It shuts down when nobody is using it, so the first load can take a minute.
 
 ![Dashboard overview](docs/images/overview.png)
 
@@ -10,7 +12,7 @@ Most of the late deliveries come from the regional distribution centers. 17.2% o
 
 Among the direct shipments, two suppliers stand out. Orgenics and Aurobindo were behind 192 of the 259 late deliveries.
 
-On price, $1.53 billion of spend had enough history to compare, and it came in $16.0M above benchmark. About $9.1M of that is countries paying their usual price, which only a new contract would change. Another $3.4M is above what the country normally pays and is worth checking order by order. The remaining $3.6M doesn't have enough country history to tell. Treat all of these as upper limits, since not every dollar above benchmark could have been saved.
+On price, $1.53 billion of spend had enough history to compare, and it came in $16.0M above benchmark. About $9.1M of that is countries paying their usual price, which only a new contract would change. Another $3.4M is above what the country normally pays and is worth checking order by order. The remaining $3.6M doesn't have enough country history to tell. These are upper limits. Not every dollar above benchmark could have been saved.
 
 ## How it works
 
@@ -86,7 +88,10 @@ To check that this works, `python -m procure.replay` loads the history up to the
 
 GitHub Actions runs the linter, every pipeline step, the tests and the replay check on Python 3.12 and 3.13, then builds the Docker image and makes sure the API and dashboard start. `make ci` runs the same checks locally, except for Docker.
 
-The dashboard can be hosted for free on Streamlit ([guide](docs/hosting.md)). There are also [Azure templates](infra/README.md), which compile but haven't been deployed.
+The dashboard can be hosted in two places, and you can use either one or both. Each updates after a push to `main`.
+
+- Azure Container Apps runs the Docker image, so it hosts the API as well, which can only be reached from inside Azure. It only updates if the checks pass, and costs a few dollars a month. See [infra/README.md](infra/README.md).
+- Streamlit Community Cloud is free and quicker to set up, but only hosts the dashboard. It doesn't wait for the checks. See [docs/hosting.md](docs/hosting.md).
 
 ## Notes on the approach
 
